@@ -1,6 +1,5 @@
 """Painel da Diretoria: Portabilidade parada nos status 190 e 284 (Rede própria)."""
 import datetime as dt
-import hmac
 import io
 from zoneinfo import ZoneInfo
 
@@ -24,26 +23,6 @@ def segredos() -> dict:
         return st.secrets.to_dict()
     except FileNotFoundError:
         return {}
-
-
-def exigir_login(cfg: dict) -> None:
-    if st.session_state.get("logado"):
-        return
-    st.title("Portabilidade · 190 e 284")
-    if not cfg.get("usuario") or not cfg.get("senha"):
-        st.error("Acesso não configurado: defina usuario e senha nos secrets.")
-        st.stop()
-    with st.form("login"):
-        usuario = st.text_input("Usuário")
-        senha = st.text_input("Senha", type="password")
-        if st.form_submit_button("Entrar", type="primary"):
-            ok_u = hmac.compare_digest(usuario.strip().lower().encode(), cfg["usuario"].lower().encode())
-            ok_s = hmac.compare_digest(senha.encode(), cfg["senha"].encode())
-            if ok_u and ok_s:
-                st.session_state.logado = True
-                st.rerun()
-            st.error("Usuário ou senha incorretos.")
-    st.stop()
 
 
 @st.cache_data(ttl=300, show_spinner="Carregando dados...")
@@ -162,6 +141,5 @@ def painel() -> None:
             aba_status(df, cod)
 
 
-exigir_login(segredos())
 st.title("Portabilidade · 190 e 284")
 painel()
